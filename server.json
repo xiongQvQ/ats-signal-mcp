@@ -1,12 +1,12 @@
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.xiongQvQ/ats-signal-fleet",
   "version": "1.0.0",
   "title": "ATS Signal Fleet — B2B Hiring & Tech-Stack Intelligence MCP",
   "description": "Auto-detect company ATS across 641+ B2B domains; extract jobs, salaries & tech-stack signals.",
   "remotes": [
     {
-      "transport": "streamable-http",
+      "type": "streamable-http",
       "url": "https://ats-signal-x402-api.xiongbojian007.workers.dev/mcp"
     }
   ]
