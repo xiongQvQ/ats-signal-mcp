@@ -3,7 +3,7 @@
   "name": "io.github.xiongQvQ/ats-signal-fleet",
   "version": "1.0.0",
   "title": "ATS Signal Fleet — B2B Hiring & Tech-Stack Intelligence MCP",
-  "description": "Auto-detect company ATS (Greenhouse, Ashby, Lever, SmartRecruiters, Recruitee) across 641+ indexed B2B & YC domains. Extract live hiring velocity, USD salaries, and 70+ tech-stack signals.",
+  "description": "Auto-detect company ATS across 641+ B2B domains; extract jobs, salaries & tech-stack signals.",
   "remotes": [
     {
       "transport": "streamable-http",
