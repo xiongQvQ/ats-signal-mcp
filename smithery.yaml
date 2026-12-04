@@ -1,0 +1,3 @@
+startCommand:
+  type: http
+  url: https://ats-signal-x402-api.xiongbojian007.workers.dev/mcp
