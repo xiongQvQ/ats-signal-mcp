@@ -1,32 +1,19 @@
-# ATS Signal Fleet — Remote Streamable HTTP MCP & x402 API
+# ATS Signal Fleet — B2B Hiring Velocity, Salaries & Tech-Stack MCP Server
 
-Instant B2B hiring velocity, disclosed USD salary bands, and 70+ tech-stack buying signals across **641+ indexed tech & YC domains** (auto-resolving **Greenhouse**, **Ashby HQ**, **Lever**, **SmartRecruiters**, and **Recruitee**).
+Auto-detect which ATS (`Greenhouse`, `Ashby HQ`, `Lever`, `SmartRecruiters`, `Recruitee`) any B2B company uses across **641+ verified tech & YC domains**, and extract live open roles, disclosed USD salaries, **70+ B2B tech-stack buying signals**, and **7-day hiring urgency**.
 
-- **Interactive Web Lookup**: https://ats-signal-x402-api.xiongbojian007.workers.dev
-- **Remote Streamable HTTP MCP**: `https://ats-signal-x402-api.xiongbojian007.workers.dev/mcp`
-- **x402 v2 Discovery Manifest**: https://ats-signal-x402-api.xiongbojian007.workers.dev/.well-known/x402
-- **Agent Spec (`/llms.txt`)**: https://ats-signal-x402-api.xiongbojian007.workers.dev/llms.txt
+## Connect via Remote Streamable HTTP MCP
+- **Endpoint**: `https://ats-signal-x402-api.xiongbojian007.workers.dev/mcp`
+- **Tools**: `lookup_company_hiring_signals`, `detect_company_ats`
+- **Live 641-Company Directory**: https://ats-signal-x402-api.xiongbojian007.workers.dev/directory
+- **x402 Paid Bulk Endpoint ($0.01 USDC on Base)**: `POST https://ats-signal-x402-api.xiongbojian007.workers.dev/v1/signals`
 
-## Connect via MCP (Claude Code / Cursor / Windsurf / Antigravity)
+## Free n8n Workflow Template Included
+Import [`n8n-b2b-hiring-tech-signals-workflow.json`](./n8n-b2b-hiring-tech-signals-workflow.json) directly into n8n to monitor target accounts daily for 7-day hiring surges and tech-stack expansion (`Snowflake`, `Kubernetes`, `Terraform`, `HubSpot`, `Salesforce`).
 
-```json
-{
-  "mcpServers": {
-    "ats-signal-fleet": {
-      "url": "https://ats-signal-x402-api.xiongbojian007.workers.dev/mcp"
-    }
-  }
-}
-```
-
-### Exposed MCP Tools
-1. `lookup_company_hiring_signals({ domain, roleKeyword?, maxJobs? })` — Auto-detects ATS from a company domain and returns live open roles, disclosed USD salaries, 70+ detected tech-stack/SaaS keywords, and department hiring velocity.
-2. `detect_company_ats({ domains })` — Fast multi-domain ATS provider & board slug lookup with 7-day hiring surge counts.
-
-## Bulk Access via x402 v2 (`$0.01 USDC` on Base Mainnet)
-
-```bash
-curl -X POST "https://ats-signal-x402-api.xiongbojian007.workers.dev/v1/signals" \
-  -H "Content-Type: application/json" \
-  -d '{"targets":["stripe.com","linear.app","ramp.com"],"requireTechStack":["Snowflake","AWS"]}'
-```
+## Apify Storefronts ($2.00 / 1,000 jobs — 83% cheaper than legacy scrapers)
+- [Career-Site ATS Jobs & Tech-Stack Signals API (All-in-1)](https://apify.com/devine_monitor/career-site-ats-tech-stack-signals-api)
+- [Ashby Startup Hiring Signals API](https://apify.com/devine_monitor/ashby-startup-hiring-signals-api)
+- [Greenhouse Jobs & Tech-Stack API](https://apify.com/devine_monitor/greenhouse-jobs-tech-stack-api)
+- [Lever Jobs, Salary & Tech-Stack API](https://apify.com/devine_monitor/lever-jobs-salary-tech-scraper)
+- [Company Domain to ATS Detector](https://apify.com/devine_monitor/company-domain-to-ats-detector)
