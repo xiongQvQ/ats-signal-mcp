@@ -1,6 +1,32 @@
 {
-  "name": "B2B Hiring Surge & Tech-Stack Signal Monitor (ATS Signal Fleet -> Slack)",
+  "name": "B2B Hiring Surge & Tech-Stack Signal Monitor (Greenhouse, Ashby, Lever -> Slack)",
   "nodes": [
+    {
+      "parameters": {
+        "content": "## B2B Hiring Surge & Tech-Stack Signal Monitor\n\nAutomatically detects underlying ATS platforms (**Greenhouse, Ashby HQ, Lever, SmartRecruiters, Recruitee**) from a list of company domains, extracts live roles opened in the past 7 days, detects **70+ B2B tech-stack keywords** (`Snowflake`, `Kubernetes`, `Terraform`, `HubSpot`, `Salesforce`), and sends structured buying-signal alerts to Slack.\n\n### How it works\n1. **Daily Trigger**: Runs once per day on a schedule (or click **Test workflow** anytime).\n2. **Set Target Accounts**: Define target customer domains & high-intent tech stack keywords.\n3. **Fetch Live ATS & Tech Signals (Apify)**: Calls `devine_monitor/career-site-ats-tech-stack-signals-api` ($2.00 / 1,000 items, zero proxies required).\n4. **Aggregate Buying Intent Surges**: Groups matching roles by company and formats a concise Slack alert.\n5. **Send Buying Signal Alert**: Posts each company surge summary directly to your Slack webhook.",
+        "height": 340,
+        "width": 520,
+        "color": 4
+      },
+      "id": "11111111-1111-4111-8111-111111111001",
+      "name": "Overview & Workflow Architecture",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, -80]
+    },
+    {
+      "parameters": {
+        "content": "## Setup & Testing Steps\n\n1. **Get a Free Apify API Token**: Create a free account at `https://console.apify.com` and copy your API token (`Settings -> Integrations`). No residential proxy setup is required.\n2. **Set Environment Variables** (or replace the expressions in the HTTP nodes directly):\n   - `APIFY_API_TOKEN`: Your Apify API token\n   - `SLACK_WEBHOOK_URL`: Incoming Webhook URL for your target Slack channel\n3. **Customize Accounts**: Open **Set Target Accounts** and edit `targets` (any company domains like `stripe.com`, `linear.app`, `ramp.com`) and `requireTechStack`.\n4. **How to Test**: Disable or temporarily inspect **Aggregate Buying Intent Surges** via **Test step** on `Fetch Live ATS & Tech Signals` to verify live job records return before posting to Slack.\n\n*Live directory of 641+ pre-indexed companies: https://ats-signal-x402-api.xiongbojian007.workers.dev/directory*",
+        "height": 340,
+        "width": 540,
+        "color": 6
+      },
+      "id": "11111111-1111-4111-8111-111111111002",
+      "name": "Setup Instructions & Testing",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [720, -80]
+    },
     {
       "parameters": {
         "rule": {
@@ -13,10 +39,10 @@
         }
       },
       "id": "11111111-1111-4111-8111-111111111101",
-      "name": "Daily Trigger",
+      "name": "Daily Schedule Trigger",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [220, 300]
+      "position": [220, 320]
     },
     {
       "parameters": {
@@ -38,10 +64,10 @@
         }
       },
       "id": "11111111-1111-4111-8111-111111111102",
-      "name": "Set Target Accounts",
+      "name": "Set Target Accounts & Stack Filters",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [440, 300]
+      "position": [440, 320]
     },
     {
       "parameters": {
@@ -65,17 +91,17 @@
       "name": "Fetch Live ATS & Tech Signals (Apify)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [680, 300]
+      "position": [680, 320]
     },
     {
       "parameters": {
-        "jsCode": "const items = $input.all().map(i => i.json);\nconst grouped = {};\nfor (const job of items) {\n  const key = job.companyDomain || job.companyName || 'unknown';\n  if (!grouped[key]) {\n    grouped[key] = { company: job.companyName, domain: key, ats: job.atsProvider, newJobs7d: 0, techStack: new Set(), sampleTitles: [] };\n  }\n  grouped[key].newJobs7d += 1;\n  for (const t of (job.detectedTechStack || [])) grouped[key].techStack.add(t);\n  if (grouped[key].sampleTitles.length < 3) grouped[key].sampleTitles.push(job.title);\n}\nreturn Object.values(grouped).map(g => ({\n  json: {\n    company: g.company,\n    domain: g.domain,\n    ats: g.ats,\n    newJobs7d: g.newJobs7d,\n    techStack: Array.from(g.techStack),\n    summaryText: `🔥 ${g.company} (${g.domain} | ${g.ats}) opened ${g.newJobs7d} matching roles in 7d using [${Array.from(g.techStack).slice(0, 6).join(', ')}]: ${g.sampleTitles.join(' / ')}`\n  }\n}));"
+        "jsCode": "const items = $input.all().map(i => i.json);\nconst grouped = {};\nfor (const job of items) {\n  if (!job || !job.title) continue;\n  const key = job.companyDomain || job.companyName || 'unknown';\n  if (!grouped[key]) {\n    grouped[key] = { company: job.companyName || key, domain: key, ats: job.atsProvider || 'unknown', newJobs7d: 0, techStack: new Set(), sampleTitles: [] };\n  }\n  grouped[key].newJobs7d += 1;\n  for (const t of (job.detectedTechStack || [])) grouped[key].techStack.add(t);\n  if (grouped[key].sampleTitles.length < 3) grouped[key].sampleTitles.push(job.title);\n}\nreturn Object.values(grouped).map(g => ({\n  json: {\n    company: g.company,\n    domain: g.domain,\n    ats: g.ats,\n    newJobs7d: g.newJobs7d,\n    techStack: Array.from(g.techStack),\n    summaryText: `Hiring Signal: ${g.company} (${g.domain} | ${g.ats}) opened ${g.newJobs7d} matching roles in 7d mentioning [${Array.from(g.techStack).slice(0, 6).join(', ')}]: ${g.sampleTitles.join(' / ')}`\n  }\n}));"
       },
       "id": "11111111-1111-4111-8111-111111111104",
       "name": "Aggregate Buying Intent Surges",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [920, 300]
+      "position": [920, 320]
     },
     {
       "parameters": {
@@ -87,25 +113,25 @@
         "options": {}
       },
       "id": "11111111-1111-4111-8111-111111111105",
-      "name": "Send Buying Signal Alert",
+      "name": "Send Buying Signal Alert to Slack",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1160, 300]
+      "position": [1160, 320]
     }
   ],
   "connections": {
-    "Daily Trigger": {
+    "Daily Schedule Trigger": {
       "main": [
         [
           {
-            "node": "Set Target Accounts",
+            "node": "Set Target Accounts & Stack Filters",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Set Target Accounts": {
+    "Set Target Accounts & Stack Filters": {
       "main": [
         [
           {
@@ -131,7 +157,7 @@
       "main": [
         [
           {
-            "node": "Send Buying Signal Alert",
+            "node": "Send Buying Signal Alert to Slack",
             "type": "main",
             "index": 0
           }
